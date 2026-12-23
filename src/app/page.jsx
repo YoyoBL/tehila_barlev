@@ -1,7 +1,7 @@
 import { pinyon, playFairDisplay } from "@/lib/fonts";
 import cover from "@/images/Cover.jpg";
 import Link from "next/link";
-import { ROUTES } from "../lib/constants";
+import { ROUTES, SITE_URL } from "@/lib/constants";
 import { METADATA } from "@/lib/texts";
 import Image from "next/image";
 
@@ -29,8 +29,11 @@ function App() {
                   "@context": "https://schema.org",
                   "@type": "LocalBusiness",
                   "name": "סטודיו תהילה בר-לב - שמלות ערב צנועות להשכרה",
-                  "image": "https://tehilabarlev.com/icon.jpg",
-                  "url": "https://tehilabarlev.com",
+                  "description": METADATA.homePage.description,
+                  "image": `${SITE_URL}/opengraph-image.jpg`,
+                  "logo": `${SITE_URL}/icon.jpg`,
+                  "url": SITE_URL,
+                  "telephone": "+972-55-310-0884",
                   "address": {
                      "@type": "PostalAddress",
                      "streetAddress": "אשקלון, ישראל",

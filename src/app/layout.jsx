@@ -4,11 +4,12 @@ import Navbar from "@/components/navigations/navbar";
 import { assistant } from "@/lib/fonts";
 
 import { METADATA } from "@/lib/texts";
+import { SITE_URL } from "@/lib/constants";
 import { SessionProvider } from "next-auth/react";
 import { GoogleTagManager } from "@next/third-parties/google";
 
 export const metadata = {
-   metadataBase: new URL("https://tehilabarlev.com"),
+   metadataBase: new URL(SITE_URL),
    title: {
       template: `%s | ${METADATA.siteTitle}`,
       default: METADATA.siteTitle,
@@ -26,21 +27,29 @@ export const metadata = {
    alternates: {
       canonical: "./",
    },
+   robots: {
+      index: true,
+      follow: true,
+      googleBot: {
+         index: true,
+         follow: true,
+         "max-image-preview": "large",
+         "max-snippet": -1,
+         "max-video-preview": -1,
+      },
+   },
    openGraph: {
       type: "website",
       locale: "he_IL",
-      url: "https://tehilabarlev.com",
+      url: SITE_URL,
       siteName: METADATA.siteTitle,
       title: METADATA.siteTitle,
       description: METADATA.homePage.description,
-      images: [
-         {
-            url: "/icon.jpg",
-            width: 800,
-            height: 800,
-            alt: METADATA.siteTitle,
-         },
-      ],
+   },
+   twitter: {
+      card: "summary_large_image",
+      title: METADATA.siteTitle,
+      description: METADATA.homePage.description,
    },
 };
 

@@ -1,5 +1,7 @@
 import { TEXTS } from "./texts";
 
+export const SITE_URL = "https://tehilabarlev.com";
+
 export const ROUTES = {
    home: { path: "/", title: TEXTS.routesTitles.home },
    about: { path: "/about", title: TEXTS.routesTitles.about },

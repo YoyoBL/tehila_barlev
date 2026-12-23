@@ -1,11 +1,12 @@
 import ShareDressBtn from "@/components/catalog/ShareDressBtn";
 import AskAboutDressBtn from "@/components/common/AskAboutDressBtn";
 import SectionWrapper from "@/components/common/sectionsWrapper";
-import { ILS, U_CARE_CDN_BASEURL, ROUTES } from "@/lib/constants";
+import { ILS, U_CARE_CDN_BASEURL, ROUTES, SITE_URL } from "@/lib/constants";
 import { getAllDresses, getDress } from "@/lib/dressLib";
 import TrackView from "@/components/catalog/trackView";
 import DressCarousel from "@/components/catalog/DressCarousel";
 import Link from "next/link";
+import { notFound } from "next/navigation";
 import { playFairDisplay } from "@/lib/fonts";
 
 export async function generateStaticParams() {
@@ -18,33 +19,88 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({ params: { dressId } }) {
    const dress = await getDress(dressId);
+   if (!dress) return {};
+
+   const title = dress.title.trim();
    const sizes = `${Math.min(...dress.sizes)}-${Math.max(...dress.sizes)}`;
+   const description = `${title} - שמלת ערב צנועה להשכרה בעיצוב אישי של תהילה בר-לב. זמינה במידות ${sizes} להשכרה בסטודיו באשקלון. תאמי מדידה כעת.`;
+   const dressUrl = `${SITE_URL}${ROUTES.catalog.path}/${dressId}`;
+   const coverImageUrl = `${U_CARE_CDN_BASEURL}/${
+      dress.images[dress.coverIndex]
+   }/-/resize/1200x/-/format/jpeg/-/quality/smart/`;
 
    return {
-      title: dress.title,
-      description: `${dress.title} - שמלת ערב צנועה להשכרה בעיצוב אישי של תהילה בר-לב. זמינה במידות ${sizes} להשכרה בסטודיו באשקלון. תאמי מדידה כעת.`,
+      title,
+      description,
       openGraph: {
+         type: "website",
+         locale: "he_IL",
+         url: dressUrl,
+         title,
+         description,
          images: [
             {
-               url: `${U_CARE_CDN_BASEURL}/${
-                  dress.images[dress.coverIndex]
-               }/-/resize/320x/-/format/jpeg/`, // Must be an absolute URL
-               width: 320,
+               url: coverImageUrl,
+               width: 1200,
+               alt: title,
             },
          ],
+      },
+      twitter: {
+         card: "summary_large_image",
+         title,
+         description,
+         images: [coverImageUrl],
       },
    };
 }
 
 const DressPage = async ({ params: { dressId } }) => {
    const dressData = await getDress(dressId);
+   if (!dressData) notFound();
 
+   const title = dressData.title.trim();
    const sizes = `${Math.min(...dressData.sizes)} - ${Math.max(
       ...dressData.sizes
    )}`;
    const showPrice = !dressData.tags?.includes("כלה") && Boolean(dressData.price);
+   const dressUrl = `${SITE_URL}${ROUTES.catalog.path}/${dressId}`;
+   const coverImageUuid = dressData.images[dressData.coverIndex];
+   const orderedImageUuids = [
+      coverImageUuid,
+      ...dressData.images.filter((uuid) => uuid !== coverImageUuid),
+   ].filter(Boolean);
+   const productImages = orderedImageUuids.map(
+      (uuid) => `${U_CARE_CDN_BASEURL}/${uuid}/-/resize/1200x/-/format/jpeg/-/quality/smart/`
+   );
+   const productJsonLd = {
+      "@context": "https://schema.org",
+      "@type": "Product",
+      name: title,
+      description: `${title} - שמלת ערב צנועה להשכרה בעיצוב אישי של תהילה בר-לב. זמינה במידות ${sizes} להשכרה בסטודיו באשקלון.`,
+      image: productImages,
+      url: dressUrl,
+      brand: {
+         "@type": "Brand",
+         name: "סטודיו תהילה בר-לב",
+      },
+      ...(showPrice && {
+         offers: {
+            "@type": "Offer",
+            price: dressData.price,
+            priceCurrency: "ILS",
+            availability: "https://schema.org/InStock",
+            url: dressUrl,
+         },
+      }),
+   };
+
    return (
       <SectionWrapper className="h-full relative pt-2 pb-4 px-4 md:px-8 max-w-6xl mx-auto flex flex-col justify-between overflow-hidden">
+         <script
+            type="application/ld+json"
+            dangerouslySetInnerHTML={{ __html: JSON.stringify(productJsonLd) }}
+         />
          <TrackView dressId={dressId} />
 
          {/* 1. Header Row (Top): Price | Title | Sizes with soft dividers */}

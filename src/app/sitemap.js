@@ -1,8 +1,8 @@
 import { getAllDresses } from "@/lib/dressLib";
-import { ROUTES } from "@/lib/constants";
+import { ROUTES, SITE_URL } from "@/lib/constants";
 
 export default async function sitemap() {
-   const baseUrl = "https://tehilabarlev.com";
+   const baseUrl = SITE_URL;
 
    // Static pages
    const staticPages = [

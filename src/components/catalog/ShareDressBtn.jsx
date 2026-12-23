@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { TEXTS } from "@/lib/texts";
+import { ROUTES, SITE_URL } from "@/lib/constants";
 import { sendGTMEvent } from "@next/third-parties/google";
 import { trackEvent } from "@/actions/analytics.actions";
 
@@ -15,7 +16,7 @@ const ShareDressBtn = ({ dress }) => {
          console.error("Failed to track share event:", err);
       }
 
-      const shareUrl = window.location.origin + `/catalog/${dress.id}`;
+      const shareUrl = `${SITE_URL}${ROUTES.catalog.path}/${dress.id}`;
 
       if (navigator.share) {
          try {
